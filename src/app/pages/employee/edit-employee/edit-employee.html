@@ -1,0 +1,45 @@
+<div class="edit-container">
+  <h1>Edit Employee</h1>
+
+  <div class="edit-card">
+
+    <div class="photo-upload">
+      @if(previewUrl){
+        <img [src]="previewUrl" width="120">
+      }
+    </div>
+
+    <div class="form-section">
+
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" [formControl]="name"/>
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" [formControl]="email"/>
+      </div>
+
+      <div class="form-group">
+        <label>Department</label>
+        <select [formControl]="department">
+          @for (dept of departments; track dept.value) {
+            <option [value]="dept.value">{{ dept.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Photo</label>
+        <input type="file" (change)="onFileChange($event)">
+      </div>
+
+      <div class="btn-group">
+        <button class="edit-back-btn" (click)="goBack()">Back</button>
+        <button class="edit-update-btn" (click)="handleUpdate()">Update</button>
+      </div>
+
+    </div>
+  </div>
+</div>

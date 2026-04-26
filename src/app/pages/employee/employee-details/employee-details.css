@@ -1,0 +1,104 @@
+.detail-container {
+  width: 60%;
+  margin: 0 auto;
+  margin-top: 30px;
+  padding: 24px;
+}
+
+.detail-container h1 {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 20px;
+}
+
+.detail-card {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  overflow: hidden;
+  display: flex;
+  gap: 32px;
+  padding: 40px;
+  align-items: flex-start;
+}
+
+.detail-card img {
+  width: 220px;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+
+.detail-info {
+  flex: 1;
+}
+
+.detail-info h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 20px 0;
+  color: #1a1a1a;
+}
+
+.detail-info p {
+  font-size: 15px;
+  color: #555;
+  margin: 0 0 16px 0;
+  line-height: 1.6;
+}
+
+.detail-info p span {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.btn-group {
+  display: flex;
+  gap: 10px;
+  margin-top: 32px;
+}
+
+.back-btn,
+.edit-btn,
+.delete-btn {
+  padding: 11px 26px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.back-btn {
+  background: #f0f0f0;
+  color: #333;
+}
+
+.back-btn:hover {
+  background: #e0e0e0;
+}
+
+.edit-btn {
+  background: #bda21b;
+  color: white;
+}
+
+.edit-btn:hover {
+  background: #a08917;
+  transform: scale(0.98);
+}
+
+.delete-btn {
+  background: #e53935;
+  color: white;
+}
+
+.delete-btn:hover {
+  background: #c62828;
+  transform: scale(0.98);
+}
+
+

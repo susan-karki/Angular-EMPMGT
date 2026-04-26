@@ -1,0 +1,15 @@
+.footer {
+    width: 80%;
+    margin: 40px auto 20px auto;
+
+    padding: 8px 20px;
+
+    background-color: #bda21b;
+    color: white;
+
+    border-radius: 50px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+
+    text-align: center;
+    font-size: 13px;
+}

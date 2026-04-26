@@ -1,0 +1,72 @@
+<nav class="navbar">
+  <div class="logo">EMPMGT</div>
+
+  <ul class="nav-links">
+    @if(!isLoggedIn()){
+      <li><a routerLink="/login" routerLinkActive="active">Login</a></li>
+      <li><a routerLink="/register" routerLinkActive="active">Register</a></li>
+    }
+    @if(isLoggedIn() && isAdmin()){
+      <li><a routerLink="/admin" routerLinkActive="active">Dashboard</a></li>
+      <li><a routerLink="/create" routerLinkActive="active">Create</a></li>
+      <li><a routerLink="/employee" routerLinkActive="active">List</a></li>
+    }
+    @if(isLoggedIn()){
+      <li class="user-menu">
+        <div class="user-trigger" (click)="toggleDropdown()">
+          <div class="user-avatar">{{ getLoggedInEmail()[0]?.toUpperCase() }}</div>
+          <span class="user-email">{{ getLoggedInEmail() }}</span>
+          <span class="chevron" [class.open]="dropdownOpen">▾</span>
+        </div>
+
+        @if(dropdownOpen){
+          <div class="dropdown">
+            <div class="dropdown-header">
+              <div class="user-avatar sm">{{ getLoggedInEmail()[0]?.toUpperCase() }}</div>
+              <div class="dropdown-info">
+                <span class="dropdown-email">{{ getLoggedInEmail() }}</span>
+                <span class="dropdown-role">{{ isAdmin() ? 'Admin' : 'Employee' }}</span>
+              </div>
+            </div>
+            <hr class="dropdown-divider"/>
+            <button class="dropdown-item" (click)="openPasswordModal()">
+              Change Password
+            </button>
+            <button class="dropdown-item logout" (click)="logout()">
+               Logout
+            </button>
+          </div>
+        }
+      </li>
+    }
+
+  </ul>
+</nav>
+@if(showPasswordModal){
+  <div class="modal-overlay" (click)="closePasswordModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Change Password</h3>
+      <div class="modal-form">
+        <input
+          type="password"
+          [(ngModel)]="passwordForm.currentPassword"
+          placeholder="Current Password"
+        />
+        <input
+          type="password"
+          [(ngModel)]="passwordForm.newPassword"
+          placeholder="New Password"
+        />
+        <input
+          type="password"
+          [(ngModel)]="passwordForm.confirmPassword"
+          placeholder="Confirm New Password"
+        />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-save" (click)="changePassword()">Update Password</button>
+        <button class="btn-cancel" (click)="closePasswordModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+}

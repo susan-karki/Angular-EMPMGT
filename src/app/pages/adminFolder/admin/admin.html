@@ -1,0 +1,129 @@
+<div class="admin-wrapper">
+  <h1 class="admin-title">Admin Panel</h1>
+
+  <div class="tabs">
+    <button [class.active]="activeTab === 'users'" (click)="setTab('users')">Users</button>
+    <button [class.active]="activeTab === 'roles'" (click)="setTab('roles')">Roles</button>
+  </div>
+
+  @if(activeTab === 'users') {
+    <div class="tab-content">
+      <div class="tab-header">
+        <h2>All Users</h2>
+        <button class="btn-add" (click)="openAddUserModal()">+ Add User</button>
+      </div>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Roles</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for(user of users(); track user.id) {
+            <tr>
+              <td>{{ user.userName }}</td>
+              <td>{{ user.email }}</td>
+              <td>
+                @if(user.roles && user.roles.length > 0) {
+                  @for(role of user.roles; track role) {
+                    <span class="role-badge">{{ role }}</span>
+                  }
+                } @else {
+                  <span class="no-role">No roles</span>
+                }
+              </td>
+              <td class="action-btns">
+                <button class="btn-assign" (click)="openRoleModal(user)">Assign Roles</button>
+                <button class="btn-delete" (click)="deleteUser(user.id)">Delete</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if(activeTab === 'roles') {
+    <div class="tab-content">
+      <h2>Manage Roles</h2>
+      <div class="create-role">
+        <input type="text" [(ngModel)]="newRoleName" placeholder="Enter role name" />
+        <button class="btn-create" (click)="createRole()">Create Role</button>
+      </div>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Role Name</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for(role of roles(); track role.id) {
+            <tr>
+              <td>{{ role.name }}</td>
+              <td>
+                <button class="btn-delete" (click)="deleteRole(role.id)">Delete</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if(showRoleModal) {
+  <div class="modal-overlay" (click)="closeRoleModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Assign Roles to {{ selectedUser?.userName }}</h3>
+      <div class="role-list">
+        @for(role of userRoles(); track role.roleId) {
+          <label class="role-check">
+            <input
+              type="checkbox"
+              [checked]="role.isSelected"
+              (change)="toggleRole(role.roleId)"
+            />
+            {{ role.roleName }}
+          </label>
+        }
+      </div>
+      <div class="modal-actions">
+        <button class="btn-save" (click)="saveUserRoles()">Save</button>
+        <button class="btn-cancel" (click)="closeRoleModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if(showAddUserModal) {
+  <div class="modal-overlay" (click)="closeAddUserModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Add New User</h3>
+      <div class="add-user-form">
+        <input
+          type="email"
+          [(ngModel)]="newUser.email"
+          placeholder="Email"
+        />
+        <input
+          type="password"
+          [(ngModel)]="newUser.password"
+          placeholder="Password"
+        />
+        <input
+          type="password"
+          [(ngModel)]="newUser.confirmPassword"
+          placeholder="Confirm Password"
+        />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-save" (click)="saveNewUser()">Add User</button>
+        <button class="btn-cancel" (click)="closeAddUserModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+}

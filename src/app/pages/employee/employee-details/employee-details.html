@@ -1,0 +1,31 @@
+<div class="detail-container">
+  <h1>
+    @if(isAdmin) {
+      Employee Details
+    } @else {
+      Your Details
+    }
+  </h1>
+
+  @if (employee()) {
+    <div class="detail-card">
+      <img [src]="getPhotoUrl(employee()!.photoPath)" alt="{{ employee()!.name }}" />
+      <div class="detail-info">
+        <h2>{{ employee()!.name }}</h2>
+        <p><span>Id:</span> {{ employee()!.id }}</p>
+        <p><span>Email:</span> {{ employee()!.email }}</p>
+        <p><span>Department:</span> {{ getDepartmentName(employee()!.department) }}</p>
+        <div class="btn-group">
+          <button class="back-btn" (click)="goBack()">Back</button>
+          <button class="edit-btn" [routerLink]="['/edit', employee()!.id]">Edit</button>
+
+          @if(isAdmin) {
+            <button class="delete-btn" (click)="deleteEmployee()">Delete</button>
+          }
+        </div>
+      </div>
+    </div>
+  } @else {
+    <p>Loading...</p>
+  }
+</div> 

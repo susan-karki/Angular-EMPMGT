@@ -1,0 +1,29 @@
+<div class="container">
+  <h2>
+    @if(isAdmin) {
+      Employee List
+    } @else {
+      Your Profile
+    }
+  </h2>
+  <div class="card-container">
+    @for (emp of employees(); track emp.id) {
+      <div class="employee-card">
+        <div class="img-wrap">
+          <img
+            [src]="getPhotoUrl(emp.photoPath)"
+            alt="{{ emp.name }}"
+          />
+        </div>
+        <div class="card-info">
+          <h3>{{ emp.name }}</h3>
+          <button class="details-btn" [routerLink]="['/details', emp.id]">View Details</button>
+        </div>
+      </div>
+    }
+
+    @if(employees().length === 0) {
+      <p>No employee record found for your account.</p>
+    }
+  </div>
+</div>
