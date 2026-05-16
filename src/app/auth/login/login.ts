@@ -47,3 +47,7 @@ export class Login {
     });
   }
 }
+
+
+// make a data base for salary education in salary paid or unpaid, date of joining,  address, date of birth  and department like manager supervisor etc...
+// database first Approach so that i can learn about the database and make a 3 to 4 tables in the database and show that in the api??

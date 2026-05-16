@@ -1,104 +1,147 @@
+import { Component, signal, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Component, signal } from '@angular/core';
-import { Employee } from '../../../model/employee.model';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Salary } from '../../../model/salary.model';
+import { SalaryService } from '../../../services/salary-service';
 import { EmployeeService } from '../../../services/employee-service';
+import { EducationService } from '../../../services/education.service';
+import { DepartmentService } from '../../../services/department-service';
 import { Auth } from '../../../services/auth';
-import { Toast } from '../../../services/toast';
 
 @Component({
-  selector: 'app-employee-details',
-  imports: [CommonModule, RouterLink],
+  selector: 'app-employee-detail',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
   templateUrl: './employee-details.html',
-  styleUrl: './employee-details.css',
+  styleUrls: ['./employee-details.css']
 })
-export class EmployeeDetails {
-  employee = signal<Employee | null>(null);
-  isAdmin = false;
+export class EmployeeDetails implements OnInit {
 
-  constructor(
-    private route: ActivatedRoute,
-    private employeeService: EmployeeService,
-    private router: Router,
-    private auth: Auth,
-    private toast: Toast 
-  ) {}
+  private salaryService = inject(SalaryService);
+  private employeeService = inject(EmployeeService);
+  private educationService = inject(EducationService);
+  private departmentService = inject(DepartmentService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private auth = inject(Auth);
 
-  ngOnInit(): void {
-    this.isAdmin = this.checkIsAdmin();
+  employee = signal<any>(null);
+  salaries = signal<Salary[]>([]);
+  educations = signal<any[]>([]);
+  departments = signal<any[]>([]);
+  netSalary = signal<number>(0);
 
+  ngOnInit() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.employeeService.getEmployeeById(id).subscribe({
-      next: (data) => {
-        this.employee.set(data);
+    if (!id) return;
+
+    this.departmentService.getDepartments().subscribe({
+      next: (deps) => {
+        this.departments.set(deps);
+        this.loadEmployee(id);
       },
-      error: (err) => {
-        console.log("Error fetching the employee", err);
-        this.toast.error("Failed to load employee details", "Error");
-      }
+      error: () => this.loadEmployee(id)
     });
   }
+  loadEmployee(id: number) {
+    this.employeeService.getEmployeeById(id).subscribe({
+      next: (emp) => {
+        this.employee.set(emp);
+        this.refreshSalaries(emp.id);
+        this.loadEducations(emp.id);
+      },
+      error: (err) => console.error('Employee load failed', err)
+    });
+  }
+  refreshSalaries(employeeId: number) {
+    this.salaryService.getByEmployee(employeeId).subscribe({
+      next: (res) => {
+        this.salaries.set(res);
 
-  checkIsAdmin(): boolean {
-    const token = this.auth.getToken();
-    if (!token) return false;
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      const role = payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
-      if (Array.isArray(role)) return role.includes('Admin');
-      return role === 'Admin';
-    } catch {
-      return false;
-    }
+        const total = res.reduce((sum, s) => sum + s.netSalary, 0);
+        this.netSalary.set(total);
+      },
+      error: (err) => console.error('Salary load failed', err)
+    });
+  }
+  loadEducations(employeeId: number) {
+    this.educationService.getByEmployee(employeeId).subscribe({
+      next: (res) => this.educations.set(res),
+      error: (err) => console.error('Education load failed', err)
+    });
+  }
+  getDepartmentName(id: number): string {
+    const dept = this.departments().find(d => d.id === id);
+    return dept ? dept.name : 'N/A';
+  }
+  getPhotoUrl(): string {
+    const emp = this.employee();
+    if (!emp?.photoPath) return '';
+    return `http://localhost:5211/image/${emp.photoPath}`;
   }
 
-  getLoggedInUserId(): string | null {
-    const token = this.auth.getToken();
-    if (!token) return null;
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'];
-    } catch {
-      return null;
-    }
+  onImgError(event: Event) {
+    const img = event.target as HTMLImageElement;
+    img.src = 'assets/default-user.jpeg';
   }
-
-  getPhotoUrl(photoPath: string | null): string {
-    return photoPath
-      ? `http://localhost:50611/image/${photoPath}`
-      : 'assets/default-user.png';
-  }
-
-  getDepartmentName(dept: number): string {
-    switch (dept) {
-      case 0: return 'None';
-      case 1: return 'IT';
-      case 2: return 'HR';
-      case 3: return 'Finance';
-      default: return 'Unknown';
-    }
-  }
-
   goBack() {
     this.router.navigate(['/employee']);
   }
 
+  goEdit() {
+    const emp = this.employee();
+    if (!emp) return;
+    this.router.navigate(['/edit', emp.id]);
+  }
+  isAdmin(): boolean {
+    const token = this.auth.getToken();
+    if (!token) return false;
+
+    try {
+      const payload: any = JSON.parse(atob(token.split('.')[1]));
+
+      const roleClaim =
+        'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';
+
+      const role = payload[roleClaim];
+
+      return role === 'Admin' || (Array.isArray(role) && role.includes('Admin'));
+    } catch {
+      return false;
+    }
+  }
   deleteEmployee() {
     const emp = this.employee();
     if (!emp) return;
-    if (!confirm("Are you sure you want to delete this Employee?")) return;
+
+    if (!confirm('Are you sure you want to delete this employee?')) return;
+
     this.employeeService.deleteEmployee(emp.id).subscribe({
       next: () => {
-        this.toast.success("Employee deleted successfully", "Success"); 
+        alert('Employee deleted successfully');
         this.router.navigate(['/employee']);
       },
-      error: (err) => {
-        console.log("delete failed", err);
-        this.toast.error("Failed to delete employee", "Error"); 
-      }
+      error: (err) => console.error('Delete failed', err)
     });
   }
+  totalAdded(): number {
+    return this.salaries()
+      .filter(s => s.netSalary > 0)
+      .reduce((a, b) => a + b.netSalary, 0);
+  }
+
+  totalDeducted(): number {
+    return this.salaries()
+      .filter(s => s.netSalary < 0)
+      .reduce((a, b) => a + b.netSalary, 0);
+  }
+
+  getTotalSalary(): number {
+    return this.netSalary();
+  }
+
+  getStatus(): string {
+    return this.netSalary() >= 0 ? 'Positive' : 'Negative';
+  }
 }
-
-
-

@@ -6,7 +6,7 @@ import { AdminRole, AdminUser, UserRoleViewModel } from '../model/admin.model';
   providedIn: 'root',
 })
 export class AdminService {
-  apiURL = "http://localhost:50611/api/administrationapi";
+   apiURL = "http://localhost:5211/api/administrationapi";
   constructor(private http: HttpClient) { }
   listUsers() {
     return this.http.get<AdminUser[]>(`${this.apiURL}/ListUsers`);

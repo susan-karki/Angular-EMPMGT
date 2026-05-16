@@ -5,7 +5,7 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class Auth {
-  urlAPI = "http://localhost:50611/api/accountapi";
+  urlAPI = "http://localhost:5211/api/accountapi";
   
   constructor(private http: HttpClient) {}
   

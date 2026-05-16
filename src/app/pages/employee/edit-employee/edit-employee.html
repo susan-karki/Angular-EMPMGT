@@ -1,45 +1,124 @@
-<div class="edit-container">
-  <h1>Edit Employee</h1>
+<form [formGroup]="editForm">
+  <div class="edit-container">
+    <h1>Edit Employee</h1>
 
-  <div class="edit-card">
-
-    <div class="photo-upload">
-      @if(previewUrl){
-        <img [src]="previewUrl" width="120">
-      }
-    </div>
-
-    <div class="form-section">
-
-      <div class="form-group">
-        <label>Name</label>
-        <input type="text" [formControl]="name"/>
+    <div class="edit-card">
+      <div class="photo-upload">
+        @if (previewUrl) {
+          <img [src]="previewUrl" width="120" style="border-radius: 8px;" />
+        }
       </div>
 
-      <div class="form-group">
-        <label>Email</label>
-        <input type="email" [formControl]="email"/>
-      </div>
-
-      <div class="form-group">
-        <label>Department</label>
-        <select [formControl]="department">
-          @for (dept of departments; track dept.value) {
-            <option [value]="dept.value">{{ dept.label }}</option>
+      <div class="form-section">
+        <div class="form-group">
+          <label>Name <span class="required">*</span></label>
+          <input type="text" formControlName="name" />
+          @if (editForm.get('name')?.touched && editForm.get('name')?.hasError('required')) {
+            <span class="error">Name is required</span>
           }
-        </select>
-      </div>
+        </div>
+        <div class="form-group">
+          <label>Email <span class="required">*</span></label>
+          <input type="email" formControlName="email" />
+          @if (editForm.get('email')?.touched && editForm.get('email')?.hasError('required')) {
+            <span class="error">Email is required</span>
+          }
+          @if (editForm.get('email')?.touched && editForm.get('email')?.hasError('email')) {
+            <span class="error">Enter a valid email</span>
+          }
+        </div>
+        <div class="form-group">
+          <label>Department <span class="required">*</span></label>
+          <select formControlName="departmentId">
+            <option [ngValue]="null" disabled>-- Select Department --</option>
+            @for (dept of departments; track dept.id) {
+              <option [ngValue]="dept.id">{{ dept.name }}</option>
+            }
+          </select>
+          @if (departments.length === 0) {
+            <span class="info">Loading departments...</span>
+          }
+          @if (editForm.get('departmentId')?.touched && editForm.get('departmentId')?.hasError('required')) {
+            <span class="error">Department is required</span>
+          }
+        </div>
+        <div class="form-group">
+          <label>Date of Birth</label>
+          <input type="date" formControlName="dateOfBirth" />
+        </div>
+        <div class="form-group">
+          <label>Date of Joining</label>
+          <input type="date" formControlName="dateOfJoining" />
+        </div>
+        <div class="form-group">
+          <label>Address</label>
+          <input type="text" formControlName="address" />
+        </div>
+        <div class="form-group">
+          <label>Photo</label>
+          <input type="file" accept="image/*" (change)="onFileChange($event)" />
+        </div>
+        <div class="section-header">
+          <h3>Education</h3>
+          <button type="button" class="add-btn" (click)="addEducation()">+ Add Education</button>
+        </div>
 
-      <div class="form-group">
-        <label>Photo</label>
-        <input type="file" (change)="onFileChange($event)">
-      </div>
+        @if (educations.length === 0) {
+          <p class="no-education-text">No education records. Click "+ Add Education" to add one.</p>
+        }
 
-      <div class="btn-group">
-        <button class="edit-back-btn" (click)="goBack()">Back</button>
-        <button class="edit-update-btn" (click)="handleUpdate()">Update</button>
-      </div>
+        <div formArrayName="educations">
+          @for (edu of educations.controls; track $index) {
+            <div [formGroupName]="$index" class="education-card">
 
+              <div class="education-card-header">
+                <span>Education #{{ $index + 1 }}</span>
+                <button type="button" class="remove-btn" (click)="removeEducation($index)">Remove</button>
+              </div>
+
+              <div class="form-group">
+                <label>Degree <span class="required">*</span></label>
+                <input type="text" formControlName="degree" />
+                @if (edu.get('degree')?.touched && edu.get('degree')?.hasError('required')) {
+                  <span class="error">Degree is required</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label>Institution <span class="required">*</span></label>
+                <input type="text" formControlName="institution" />
+                @if (edu.get('institution')?.touched && edu.get('institution')?.hasError('required')) {
+                  <span class="error">Institution is required</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label>Field of Study</label>
+                <input type="text" formControlName="fieldOfStudy" />
+              </div>
+
+              <div class="form-group">
+                <label>Year Completed <span class="required">*</span></label>
+                <input type="number" formControlName="yearCompleted" min="1900" [max]="currentYear" />
+                @if (edu.get('yearCompleted')?.touched && edu.get('yearCompleted')?.hasError('required')) {
+                  <span class="error">Year is required</span>
+                }
+                @if (edu.get('yearCompleted')?.touched && (edu.get('yearCompleted')?.hasError('min') || edu.get('yearCompleted')?.hasError('max'))) {
+                  <span class="error">Enter a valid year (1900 – {{ currentYear }})</span>
+                }
+              </div>
+
+            </div>
+          }
+        </div>
+        <div class="btn-group">
+          <button type="button" class="edit-back-btn" (click)="goBack()">Back</button>
+          <button type="button" class="edit-update-btn" (click)="handleUpdate()" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Updating...' : 'Update' }}
+          </button>
+        </div>
+
+      </div>
     </div>
   </div>
-</div>
+</form>

@@ -1,129 +1,253 @@
 <div class="admin-wrapper">
   <h1 class="admin-title">Admin Panel</h1>
-
   <div class="tabs">
-    <button [class.active]="activeTab === 'users'" (click)="setTab('users')">Users</button>
-    <button [class.active]="activeTab === 'roles'" (click)="setTab('roles')">Roles</button>
+    <button (click)="setTab('users')" [class.active]="activeTab() === 'users'">Users</button>
+    <button (click)="setTab('roles')" [class.active]="activeTab() === 'roles'">Roles</button>
+    <button (click)="setTab('salary')" [class.active]="activeTab() === 'salary'">Salary</button>
   </div>
+  @if (activeTab() === 'users') {
+  <div>
 
-  @if(activeTab === 'users') {
-    <div class="tab-content">
-      <div class="tab-header">
-        <h2>All Users</h2>
-        <button class="btn-add" (click)="openAddUserModal()">+ Add User</button>
-      </div>
-      <table class="admin-table">
-        <thead>
-          <tr>
-            <th>Username</th>
-            <th>Email</th>
-            <th>Roles</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for(user of users(); track user.id) {
-            <tr>
-              <td>{{ user.userName }}</td>
-              <td>{{ user.email }}</td>
-              <td>
-                @if(user.roles && user.roles.length > 0) {
-                  @for(role of user.roles; track role) {
-                    <span class="role-badge">{{ role }}</span>
-                  }
-                } @else {
-                  <span class="no-role">No roles</span>
-                }
-              </td>
-              <td class="action-btns">
-                <button class="btn-assign" (click)="openRoleModal(user)">Assign Roles</button>
-                <button class="btn-delete" (click)="deleteUser(user.id)">Delete</button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <div class="tab-header">
+      <h2>Users</h2>
+      <button class="btn-add" (click)="openAddUserModal()">+ Add User</button>
     </div>
+
+    <table class="admin-table">
+      <tr>
+        <th>User</th>
+        <th>Email</th>
+        <th>Roles</th>
+        <th>Actions</th>
+      </tr>
+
+      @for (user of users(); track user.id) {
+      <tr>
+        <td>{{ user.userName }}</td>
+        <td>{{ user.email }}</td>
+
+        <td>
+          @for (r of user.roles; track r) {
+            <span class="role-badge">{{ r }}</span>
+          }
+        </td>
+
+        <td class="action-btns">
+          <button class="btn-add" (click)="openRoleModal(user)">Roles</button>
+          <button class="btn-delete" (click)="deleteUser(user.id)">Delete</button>
+        </td>
+      </tr>
+      }
+    </table>
+
+  </div>
   }
 
-  @if(activeTab === 'roles') {
-    <div class="tab-content">
-      <h2>Manage Roles</h2>
-      <div class="create-role">
-        <input type="text" [(ngModel)]="newRoleName" placeholder="Enter role name" />
-        <button class="btn-create" (click)="createRole()">Create Role</button>
-      </div>
-      <table class="admin-table">
-        <thead>
-          <tr>
-            <th>Role Name</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for(role of roles(); track role.id) {
-            <tr>
-              <td>{{ role.name }}</td>
-              <td>
-                <button class="btn-delete" (click)="deleteRole(role.id)">Delete</button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+  @if (activeTab() === 'roles') {
+  <div>
+
+    <h2>Roles</h2>
+    <div class="role-create-box">
+      <input class="role-input"
+             placeholder="Enter role name"
+             [ngModel]="newRoleName()"
+             (ngModelChange)="newRoleName.set($event)" />
+
+      <button class="btn-add" (click)="createRole()">Create</button>
     </div>
+
+    <table class="admin-table">
+      <tr>
+        <th>Role</th>
+        <th>Actions</th>
+      </tr>
+
+      @for (role of roles(); track role.id) {
+      <tr>
+        <td>{{ role.name }}</td>
+        <td>
+          <button class="btn-delete" (click)="deleteRole(role.id)">Delete</button>
+        </td>
+      </tr>
+      }
+    </table>
+
+  </div>
   }
+  @if (activeTab() === 'salary') {
+  <div>
+
+    <div class="tab-header">
+      <h2>Salary</h2>
+      <button class="btn-add" (click)="openAddSalaryModal()">+ Add</button>
+    </div>
+
+    <table class="admin-table">
+      <tr>
+        <th>Employee</th>
+        <th>Month</th>
+        <th>Year</th>
+        <th>Salary</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+
+      @for (s of allSalaries(); track s.id) {
+      <tr>
+        <td>
+          {{
+            employees().find(e => e.id === s.employeeId)?.name
+            || employees().find(e => e.id === s.employeeId)?.userName
+            || s.employeeId
+          }}
+        </td>
+
+        <td>{{ s.month }}</td>
+        <td>{{ s.year }}</td>
+        <td>{{ s.netSalary }}</td>
+        <td>{{ s.salaryStatus }}</td>
+
+        <td class="action-btns">
+          <button class="btn-edit" (click)="openEditSalaryModal(s)">Edit</button>
+          <button class="btn-delete" (click)="deleteSalary(s.id)">Delete</button>
+        </td>
+
+      </tr>
+      }
+    </table>
+
+  </div>
+  }
+
 </div>
 
-@if(showRoleModal) {
-  <div class="modal-overlay" (click)="closeRoleModal()">
-    <div class="modal" (click)="$event.stopPropagation()">
-      <h3>Assign Roles to {{ selectedUser?.userName }}</h3>
-      <div class="role-list">
-        @for(role of userRoles(); track role.roleId) {
-          <label class="role-check">
-            <input
-              type="checkbox"
-              [checked]="role.isSelected"
-              (change)="toggleRole(role.roleId)"
-            />
-            {{ role.roleName }}
-          </label>
-        }
-      </div>
-      <div class="modal-actions">
-        <button class="btn-save" (click)="saveUserRoles()">Save</button>
-        <button class="btn-cancel" (click)="closeRoleModal()">Cancel</button>
-      </div>
+@if (showAddUserModal()) {
+<div class="modal-overlay">
+  <div class="modal">
+
+    <h3>Add User</h3>
+
+    <div class="add-user-form">
+      <input placeholder="Email"
+             [ngModel]="newUser().email"
+             (ngModelChange)="newUser.set({ ...newUser(), email: $event })" />
+
+      <input placeholder="Password"
+             type="password"
+             [ngModel]="newUser().password"
+             (ngModelChange)="newUser.set({ ...newUser(), password: $event })" />
+
+      <input placeholder="Confirm Password"
+             type="password"
+             [ngModel]="newUser().confirmPassword"
+             (ngModelChange)="newUser.set({ ...newUser(), confirmPassword: $event })" />
     </div>
+
+    <div class="modal-actions">
+      <button class="btn-save" (click)="saveNewUser()">Save</button>
+      <button class="btn-cancel" (click)="closeAddUserModal()">Cancel</button>
+    </div>
+
   </div>
+</div>
 }
 
-@if(showAddUserModal) {
-  <div class="modal-overlay" (click)="closeAddUserModal()">
-    <div class="modal" (click)="$event.stopPropagation()">
-      <h3>Add New User</h3>
-      <div class="add-user-form">
-        <input
-          type="email"
-          [(ngModel)]="newUser.email"
-          placeholder="Email"
-        />
-        <input
-          type="password"
-          [(ngModel)]="newUser.password"
-          placeholder="Password"
-        />
-        <input
-          type="password"
-          [(ngModel)]="newUser.confirmPassword"
-          placeholder="Confirm Password"
-        />
-      </div>
-      <div class="modal-actions">
-        <button class="btn-save" (click)="saveNewUser()">Add User</button>
-        <button class="btn-cancel" (click)="closeAddUserModal()">Cancel</button>
-      </div>
+@if (showRoleModal()) {
+<div class="modal-overlay">
+  <div class="modal">
+
+    <h3>Assign Roles</h3>
+
+    @for (r of userRoles(); track r.roleId) {
+      <label class="role-check">
+        <input type="checkbox"
+               [checked]="r.isSelected"
+               (change)="toggleRole(r.roleId)" />
+        {{ r.roleName }}
+      </label>
+    }
+
+    <div class="modal-actions">
+      <button class="btn-save" (click)="saveUserRoles()">Save</button>
+      <button class="btn-cancel" (click)="closeRoleModal()">Cancel</button>
     </div>
+
   </div>
+</div>
+}
+
+@if (showAddSalaryModal()) {
+<div class="modal-overlay">
+  <div class="modal modal-wide">
+    <h3>Add Salary</h3>
+    <div class="form-grid">
+
+      <select
+        [ngModel]="newSalary().employeeId"
+        (ngModelChange)="newSalary.set({ ...newSalary(), employeeId: $event })">
+
+        <option value="">Select Employee</option>
+
+        @for (e of employees(); track e.id) {
+          <option [value]="e.id">
+            {{ e.name || e.userName }}
+          </option>
+        }
+
+      </select>
+
+      <input placeholder="Salary"
+             [ngModel]="newSalary().netSalary"
+             (ngModelChange)="newSalary.set({ ...newSalary(), netSalary: $event })" />
+
+      <input placeholder="Month"
+             [ngModel]="newSalary().month"
+             (ngModelChange)="newSalary.set({ ...newSalary(), month: $event })" />
+
+      <input placeholder="Year"
+             [ngModel]="newSalary().year"
+             (ngModelChange)="newSalary.set({ ...newSalary(), year: $event })" />
+
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-save" (click)="saveNewSalary()">Save</button>
+      <button class="btn-cancel" (click)="closeAddSalaryModal()">Cancel</button>
+    </div>
+
+  </div>
+</div>
+}
+
+@if (showEditSalaryModal()) {
+<div class="modal-overlay">
+  <div class="modal modal-wide">
+
+    <h3>Edit Salary</h3>
+
+    <div class="form-grid">
+
+      <input type="number"
+             placeholder="Salary"
+             [ngModel]="editSalary().netSalary"
+             (ngModelChange)="editSalary.set({ ...editSalary(), netSalary: $event })" />
+
+      <input placeholder="Month"
+             [ngModel]="editSalary().month"
+             (ngModelChange)="editSalary.set({ ...editSalary(), month: $event })" />
+
+      <input type="number"
+             placeholder="Year"
+             [ngModel]="editSalary().year"
+             (ngModelChange)="editSalary.set({ ...editSalary(), year: $event })" />
+
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-save" (click)="updateSalary()">Update</button>
+      <button class="btn-cancel" (click)="showEditSalaryModal.set(false)">Cancel</button>
+    </div>
+
+  </div>
+</div>
 }

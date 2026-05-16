@@ -26,7 +26,6 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
 }
 
 .tabs button.active,
@@ -42,94 +41,13 @@
   margin-bottom: 16px;
 }
 
-.tab-header h2 {
-  margin: 0;
-}
-
 .btn-add {
   background: #bda21b;
   color: #fff;
   border: none;
   padding: 8px 20px;
   border-radius: 50px;
-  font-size: 13px;
-  font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s;
-}
-
-.btn-add:hover {
-  background: #e96609;
-}
-
-.admin-table {
-  width: 100%;
-  border-collapse: collapse;
-  background: #fff;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
-}
-
-.admin-table th {
-  background: #bda21b;
-  color: #fff;
-  padding: 12px 16px;
-  text-align: left;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.admin-table td {
-  padding: 12px 16px;
-  border-bottom: 1px solid #f3f4f6;
-  font-size: 14px;
-  color: #374151;
-}
-
-.admin-table tr:last-child td {
-  border-bottom: none;
-}
-
-.admin-table tr:hover td {
-  background: #fffbea;
-}
-
-.role-badge {
-  display: inline-block;
-  background: #fff4e0;
-  color: #bda21b;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 10px;
-  border-radius: 20px;
-  margin-right: 4px;
-}
-
-.no-role {
-  color: #9ca3af;
-  font-size: 13px;
-}
-
-.action-btns {
-  display: flex;
-  gap: 8px;
-}
-
-.btn-assign {
-  background: #bda21b;
-  color: #fff;
-  border: none;
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.btn-assign:hover {
-  background: #e96609;
 }
 
 .btn-delete {
@@ -138,51 +56,49 @@
   border: none;
   padding: 6px 14px;
   border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s;
 }
 
-.btn-delete:hover {
-  background: #dc2626;
-  color: #fff;
+.btn-edit {
+  background: #10b981;
+  color: white;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
 }
 
-.create-role {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 24px;
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
 }
 
-.create-role input {
-  flex: 1;
-  padding: 10px 16px;
-  border: 2px solid #e5e7eb;
-  border-radius: 50px;
-  font-size: 14px;
-  outline: none;
-  transition: border 0.2s;
-}
-
-.create-role input:focus {
-  border-color: #bda21b;
-}
-
-.btn-create {
+.admin-table th {
   background: #bda21b;
   color: #fff;
-  border: none;
-  padding: 10px 24px;
-  border-radius: 50px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
+  padding: 12px;
+  text-align: left;
 }
 
-.btn-create:hover {
-  background: #e96609;
+.admin-table td {
+  padding: 12px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.role-badge {
+  background: #fff4e0;
+  color: #bda21b;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.action-btns {
+  display: flex;
+  gap: 8px;
 }
 
 .modal-overlay {
@@ -192,101 +108,84 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 2000;
+  z-index: 999;
 }
 
 .modal {
-  background: #fff;
-  border-radius: 16px;
-  padding: 28px;
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
   width: 380px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
 }
 
-.modal h3 {
-  font-size: 16px;
-  font-weight: 700;
-  color: #111827;
-  margin-bottom: 20px;
-}
-
-.role-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 24px;
-}
-
-.role-check {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  color: #374151;
-  cursor: pointer;
-}
-
-.role-check input[type="checkbox"] {
-  accent-color: #bda21b;
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-}
-
-.add-user-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 24px;
-}
-
-.add-user-form input {
-  padding: 10px 16px;
-  border: 2px solid #e5e7eb;
-  border-radius: 50px;
-  font-size: 14px;
-  outline: none;
-  transition: border 0.2s;
-}
-
-.add-user-form input:focus {
-  border-color: #bda21b;
+.modal-wide {
+  width: 600px;
 }
 
 .modal-actions {
   display: flex;
-  gap: 10px;
   justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
 }
 
 .btn-save {
   background: #bda21b;
-  color: #fff;
+  color: white;
   border: none;
-  padding: 8px 22px;
+  padding: 8px 20px;
   border-radius: 50px;
-  font-size: 13px;
-  font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s;
-}
-
-.btn-save:hover {
-  background: #e96609;
 }
 
 .btn-cancel {
-  background: #f3f4f6;
-  color: #374151;
+  background: #e5e7eb;
   border: none;
-  padding: 8px 22px;
+  padding: 8px 20px;
   border-radius: 50px;
-  font-size: 13px;
-  font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s;
 }
 
-.btn-cancel:hover {
-  background: #e5e7eb;
+.add-user-form input {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 50px;
+  border: 1px solid #ddd;
+}
+
+.role-check {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.role-create-box {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.role-input {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 50px;
+  border: 2px solid #e5e7eb;
+  outline: none;
+}
+
+.role-input:focus {
+  border-color: #bda21b;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-grid input,
+.form-grid select {
+  padding: 10px;
+  border-radius: 50px;
+  border: 2px solid #e5e7eb;
 }

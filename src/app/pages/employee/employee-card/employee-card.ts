@@ -71,7 +71,7 @@ export class EmployeeCard {
 
   getPhotoUrl(photoPath: string | null): string {
     return photoPath
-      ? `http://localhost:50611/image/${photoPath}`
-      : 'assets/default-user.png';
+      ? `http://localhost:5211/image/${photoPath}`
+      : 'assets/default-user.jpeg';
   }
 }

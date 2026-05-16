@@ -1,31 +1,109 @@
 <div class="detail-container">
-  <h1>
-    @if(isAdmin) {
-      Employee Details
-    } @else {
-      Your Details
-    }
-  </h1>
 
   @if (employee()) {
-    <div class="detail-card">
-      <img [src]="getPhotoUrl(employee()!.photoPath)" alt="{{ employee()!.name }}" />
-      <div class="detail-info">
-        <h2>{{ employee()!.name }}</h2>
-        <p><span>Id:</span> {{ employee()!.id }}</p>
-        <p><span>Email:</span> {{ employee()!.email }}</p>
-        <p><span>Department:</span> {{ getDepartmentName(employee()!.department) }}</p>
-        <div class="btn-group">
-          <button class="back-btn" (click)="goBack()">Back</button>
-          <button class="edit-btn" [routerLink]="['/edit', employee()!.id]">Edit</button>
 
-          @if(isAdmin) {
-            <button class="delete-btn" (click)="deleteEmployee()">Delete</button>
-          }
+    <div class="detail-card">
+      <div class="detail-header">
+
+        @if (employee().photoPath) {
+          <img
+            [src]="getPhotoUrl()"
+            alt="Photo"
+            class="detail-photo"
+            (error)="onImgError($event)"
+          />
+        } @else {
+          <div class="detail-photo-placeholder">No Photo</div>
+        }
+
+        <div class="detail-header-info">
+          <h2>{{ employee().name }}</h2>
+          <p>{{ employee().email }}</p>
+          <span class="dept-badge">{{ getDepartmentName(employee().departmentId) }}</span>
+        </div>
+<div class="detail-header-actions">
+
+  <button class="btn-edit" (click)="goEdit()">Edit</button>
+
+  @if (isAdmin()) {
+    <button class="btn-delete" (click)="deleteEmployee()">
+      Delete
+    </button>
+  }
+
+  <button class="btn-back" (click)="goBack()">Back</button>
+
+</div>
+
+      </div>
+      <div class="detail-section">
+        <h3>Basic Information</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Address</span>
+            <span class="info-value">{{ employee().address || 'N/A' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Date of Birth</span>
+            <span class="info-value">
+              {{ employee().dateOfBirth ? (employee().dateOfBirth | date: 'mediumDate') : 'N/A' }}
+            </span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Date of Joining</span>
+            <span class="info-value">
+              {{ employee().dateOfJoining ? (employee().dateOfJoining | date: 'mediumDate') : 'N/A' }}
+            </span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Department</span>
+            <span class="info-value">{{ getDepartmentName(employee().departmentId) }}</span>
+          </div>
         </div>
       </div>
+      <div class="detail-section">
+        <h3>Education</h3>
+        @if (educations().length === 0) {
+          <p class="empty-text">No education records found.</p>
+        } @else {
+          <table class="detail-table">
+            <thead>
+              <tr>
+                <th>Degree</th>
+                <th>Institution</th>
+                <th>Field of Study</th>
+                <th>Year Completed</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (edu of educations(); track edu.id) {
+                <tr>
+                  <td>{{ edu.degree }}</td>
+                  <td>{{ edu.institution }}</td>
+                  <td>{{ edu.fieldOfStudy || 'N/A' }}</td>
+                  <td>{{ edu.yearCompleted }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+      <div class="detail-section">
+        <h3>Salary</h3>
+        <div class="info-item">
+          <span class="info-label">Net Salary</span>
+          <span class="info-value"
+            [class.text-positive]="netSalary() >= 0"
+            [class.text-negative]="netSalary() < 0">
+            {{ netSalary() }}
+          </span>
+        </div>
+      </div>
+
     </div>
+
   } @else {
-    <p>Loading...</p>
+    <p class="loading-text">Loading employee...</p>
   }
-</div> 
+
+</div>

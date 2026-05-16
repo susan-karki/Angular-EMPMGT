@@ -1,174 +1,278 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AdminUser, AdminRole, UserRoleViewModel } from '../../../model/admin.model';
-import { Toast } from '../../../services/toast';
 import { AdminService } from '../../../services/admin-service';
 import { Auth } from '../../../services/auth';
+import { Toast } from '../../../services/toast';
+import { EmployeeService } from '../../../services/employee-service';
+import { SalaryService } from '../../../services/salary-service';
+import { AdminUser, AdminRole, UserRoleViewModel } from '../../../model/admin.model';
+import { Salary } from '../../../model/salary.model';
 
 @Component({
   selector: 'app-admin',
+  standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './admin.html',
-  styleUrl: './admin.css',
+  styleUrls: ['./admin.css'],
 })
 export class Admin {
-  activeTab = 'users';
+
+  private adminService = inject(AdminService);
+  private auth = inject(Auth);
+  private toast = inject(Toast);
+  private salaryService = inject(SalaryService);
+  private employeeService = inject(EmployeeService);
+
+  isAdmin = signal(true); 
+  activeTab = signal<'users' | 'roles' | 'salary'>('users');
 
   users = signal<AdminUser[]>([]);
   roles = signal<AdminRole[]>([]);
-  newRoleName = '';
-  showRoleModal = false;
-  selectedUser: AdminUser | null = null;
+  employees = signal<any[]>([]);
+  allSalaries = signal<Salary[]>([]);
+  showRoleModal = signal(false);
+  selectedUser = signal<AdminUser | null>(null);
   userRoles = signal<UserRoleViewModel[]>([]);
-  showAddUserModal = false;
-  newUser = { email: '', password: '', confirmPassword: '' };
 
-  constructor(
-    private adminService: AdminService,
-    private auth: Auth,
-    private toast: Toast
-  ) {}
+  showAddUserModal = signal(false);
+  newUser = signal({ email: '', password: '', confirmPassword: '' });
+
+  newRoleName = signal('');
+
+  showAddSalaryModal = signal(false);
+
+  newSalary = signal({
+    employeeId: 0,
+    netSalary: 0,
+    salaryStatus: 'Paid' as 'Paid' | 'Unpaid' | 'Partial',
+    month: '',
+    year: new Date().getFullYear()
+  });
+
+  showEditSalaryModal = signal(false);
+
+  editSalary = signal({
+    id: 0,
+    employeeId: 0,
+    netSalary: 0,
+    salaryStatus: 'Paid' as 'Paid' | 'Unpaid' | 'Partial',
+    month: '',
+    year: new Date().getFullYear()
+  });
 
   ngOnInit() {
     this.loadUsers();
     this.loadRoles();
+    this.loadEmployees();
   }
 
-  setTab(tab: string) {
-    this.activeTab = tab;
+  setTab(tab: 'users' | 'roles' | 'salary') {
+    this.activeTab.set(tab);
+    if (tab === 'salary') this.loadAllSalaries();
   }
+
   loadUsers() {
     this.adminService.listUsers().subscribe({
-      next: async (users: AdminUser[]) => {
-        const usersWithRoles = await Promise.all(
-          users.map(user => this.fetchUserWithRoles(user))
-        );
-        this.users.set(usersWithRoles);
+      next: async (users) => {
+        const enriched = await Promise.all(users.map(u => this.fetchUserRoles(u)));
+        this.users.set(enriched);
       },
       error: () => this.toast.error('Failed to load users', 'Error')
     });
   }
 
-  fetchUserWithRoles(user: AdminUser): Promise<AdminUser> {
-    return new Promise((resolve) => {
+  fetchUserRoles(user: AdminUser): Promise<AdminUser> {
+    return new Promise(resolve => {
       this.adminService.getUserRole(user.id).subscribe({
-        next: (roles: UserRoleViewModel[]) => {
-          const assignedRoles = roles
-            .filter(r => r.isSelected)
-            .map(r => r.roleName);
-          resolve({ ...user, roles: assignedRoles });
+        next: (roles) => {
+          const assigned = roles.filter(r => r.isSelected).map(r => r.roleName);
+          resolve({ ...user, roles: assigned });
         },
         error: () => resolve({ ...user, roles: [] })
       });
     });
   }
 
-  deleteUser(id: string) {
-    if (!confirm('Are you sure you want to delete this user?')) return;
-    this.adminService.deleteUser(id).subscribe({
-      next: () => {
-        this.toast.success('User deleted successfully', 'Success');
-        this.loadUsers();
-      },
-      error: () => this.toast.error('Failed to delete user', 'Error')
-    });
-  }
-
   openAddUserModal() {
-    this.newUser = { email: '', password: '', confirmPassword: '' };
-    this.showAddUserModal = true;
+    this.showAddUserModal.set(true);
+    this.newUser.set({ email: '', password: '', confirmPassword: '' });
   }
 
   closeAddUserModal() {
-    this.showAddUserModal = false;
+    this.showAddUserModal.set(false);
   }
 
   saveNewUser() {
-    if (!this.newUser.email || !this.newUser.password || !this.newUser.confirmPassword) {
-      this.toast.warning('Please fill in all fields', 'Warning');
-      return;
-    }
-    if (this.newUser.password !== this.newUser.confirmPassword) {
-      this.toast.warning('Passwords do not match', 'Warning');
-      return;
-    }
-    this.auth.register({
-      email: this.newUser.email,
-      password: this.newUser.password,
-      confirmPassword: this.newUser.confirmPassword
-    }).subscribe({
+    const u = this.newUser();
+
+    if (!u.email || !u.password || !u.confirmPassword)
+      return this.toast.warning('Fill all fields', 'Warning');
+
+    if (u.password !== u.confirmPassword)
+      return this.toast.warning('Passwords do not match', 'Warning');
+
+    this.auth.register(u).subscribe({
       next: () => {
-        this.toast.success('User added successfully', 'Success');
+        this.toast.success('User created', 'Success');
         this.closeAddUserModal();
         this.loadUsers();
       },
-      error: (err) => this.toast.error(err.error || 'Failed to add user', 'Error')
-    });
-  }
-  openRoleModal(user: AdminUser) {
-    this.selectedUser = user;
-    this.showRoleModal = true;
-    this.adminService.getUserRole(user.id).subscribe({
-      next: (data: UserRoleViewModel[]) => this.userRoles.set(data),
-      error: () => this.toast.error('Failed to load user roles', 'Error')
+      error: () => this.toast.error('Failed to create user', 'Error')
     });
   }
 
-  closeRoleModal() {
-    this.showRoleModal = false;
-    this.selectedUser = null;
-    this.userRoles.set([]);
-  }
+  deleteUser(id: string) {
+    if (!confirm('Delete user?')) return;
 
-  toggleRole(roleId: string) {
-    this.userRoles.update(roles =>
-      roles.map(r => r.roleId === roleId ? { ...r, isSelected: !r.isSelected } : r)
-    );
-  }
-
-  saveUserRoles() {
-    if (!this.selectedUser) return;
-    this.adminService.asignUserRoles(this.selectedUser.id, this.userRoles()).subscribe({
+    this.adminService.deleteUser(id).subscribe({
       next: () => {
-        this.toast.success('Roles assigned successfully', 'Success');
-        this.closeRoleModal();
-        this.loadUsers(); 
+        this.toast.success('User deleted', 'Success');
+        this.loadUsers();
       },
-      error: () => this.toast.error('Failed to assign roles', 'Error')
+      error: () => this.toast.error('Delete failed', 'Error')
     });
   }
-
   loadRoles() {
     this.adminService.listRoles().subscribe({
-      next: (data: AdminRole[]) => this.roles.set(data),
+      next: (roles) => this.roles.set(roles),
       error: () => this.toast.error('Failed to load roles', 'Error')
     });
   }
 
   createRole() {
-    if (!this.newRoleName.trim()) {
-      this.toast.warning('Please enter a role name', 'Warning');
-      return;
-    }
-    this.adminService.createRole(this.newRoleName.trim()).subscribe({
+    const role = this.newRoleName().trim();
+    if (!role) return;
+
+    this.adminService.createRole(role).subscribe({
       next: () => {
-        this.toast.success('Role created successfully', 'Success');
-        this.newRoleName = '';
+        this.toast.success('Role created', 'Success');
+        this.newRoleName.set('');
         this.loadRoles();
       },
-      error: () => this.toast.error('Failed to create role', 'Error')
+      error: () => this.toast.error('Failed', 'Error')
     });
   }
 
   deleteRole(id: string) {
-    if (!confirm('Are you sure you want to delete this role?')) return;
+    if (!confirm('Delete role?')) return;
+
     this.adminService.deleteRole(id).subscribe({
       next: () => {
-        this.toast.success('Role deleted successfully', 'Success');
+        this.toast.success('Role deleted', 'Success');
         this.loadRoles();
       },
-      error: () => this.toast.error('Failed to delete role', 'Error')
+      error: () => this.toast.error('Failed', 'Error')
+    });
+  }
+
+  openRoleModal(user: AdminUser) {
+    this.selectedUser.set(user);
+    this.showRoleModal.set(true);
+
+    this.adminService.getUserRole(user.id).subscribe({
+      next: (data) => this.userRoles.set(data),
+      error: () => this.toast.error('Failed', 'Error')
+    });
+  }
+
+  closeRoleModal() {
+    this.showRoleModal.set(false);
+    this.selectedUser.set(null);
+  }
+
+  toggleRole(roleId: string) {
+    this.userRoles.update(list =>
+      list.map(r =>
+        r.roleId === roleId ? { ...r, isSelected: !r.isSelected } : r
+      )
+    );
+  }
+
+  saveUserRoles() {
+    const user = this.selectedUser();
+    if (!user) return;
+
+    this.adminService.asignUserRoles(user.id, this.userRoles()).subscribe({
+      next: () => {
+        this.toast.success('Updated', 'Success');
+        this.closeRoleModal();
+        this.loadUsers();
+      },
+      error: () => this.toast.error('Failed', 'Error')
+    });
+  }
+
+  loadEmployees() {
+    this.employeeService.getEmployee().subscribe({
+      next: (data) => this.employees.set(data),
+      error: () => this.toast.error('Failed', 'Error')
+    });
+  }
+
+  loadAllSalaries() {
+    this.salaryService.getAll().subscribe({
+      next: (data) => this.allSalaries.set(data),
+      error: () => this.toast.error('Failed', 'Error')
+    });
+  }
+
+  openAddSalaryModal() {
+    this.showAddSalaryModal.set(true);
+  }
+
+  closeAddSalaryModal() {
+    this.showAddSalaryModal.set(false);
+  }
+
+  saveNewSalary() {
+    const s = this.newSalary();
+
+    const payload = {
+      employeeId: Number(s.employeeId),
+      netSalary: Number(s.netSalary),
+      salaryStatus: s.salaryStatus,
+      month: s.month,
+      year: Number(s.year)
+    };
+
+    this.salaryService.create(payload).subscribe({
+      next: () => {
+        this.toast.success('Added', 'Success');
+        this.closeAddSalaryModal();
+        this.loadAllSalaries();
+      },
+      error: () => this.toast.error('Failed', 'Error')
+    });
+  }
+
+  deleteSalary(id: number) {
+    if (!confirm('Delete salary?')) return;
+
+    this.salaryService.delete(id).subscribe({
+      next: () => {
+        this.toast.success('Deleted', 'Success');
+        this.loadAllSalaries();
+      },
+      error: () => this.toast.error('Failed', 'Error')
+    });
+  }
+
+  openEditSalaryModal(s: any) {
+    this.editSalary.set({ ...s });
+    this.showEditSalaryModal.set(true);
+  }
+
+  updateSalary() {
+    const s = this.editSalary();
+
+    this.salaryService.update(s.id, s).subscribe({
+      next: () => {
+        this.toast.success('Updated', 'Success');
+        this.showEditSalaryModal.set(false);
+        this.loadAllSalaries();
+      },
+      error: () => this.toast.error('Failed', 'Error')
     });
   }
 }
